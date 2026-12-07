@@ -1,0 +1,16 @@
+{
+  "name": "jichangzz-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run docs:check-links && npm run seo-gate && astro build",
+    "preview": "astro preview",
+    "docs:check-links": "node scripts/check-links.mjs",
+    "seo-gate": "node scripts/seo-gate.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.1.0",
+    "@astrojs/sitemap": "^3.2.1"
+  }
+}

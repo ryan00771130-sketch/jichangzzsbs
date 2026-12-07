@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../site.config';
+
+const reviews = (await getCollection('posts')).filter((p) => p.data.category === 'review');
+---
+
+<BaseLayout
+  title={`2027机场导航 - ${SITE_CONFIG.name}`}
+  description="2027年跨境网络服务商节点实测索引与架构对比入口。"
+>
+  <section class="card">
+    <h1>2027机场导航</h1>
+    <p>本页聚合{SITE_CONFIG.name}已完成的节点实测报告与协议支持清单。</p>
+    <ul>
+      {reviews.map((post) => (
+        <li>
+          <a href={`/articles/${post.id}/`}>{post.data.title}</a> — {post.data.description}
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

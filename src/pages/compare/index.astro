@@ -1,0 +1,193 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../site.config';
+import { PROVIDERS } from '../../data/providers';
+
+const tocItems = [
+  { id: 'sec-table', title: '1. 多协议架构与节点对比表' },
+  { id: 'sec-metrics', title: '2. 架构对比的 6 项核心指标' },
+  { id: 'sec-usecase', title: '3. 按研发与办公场景选型' },
+  { id: 'sec-ai', title: '4. API 调用与出口纯净度要求' },
+  { id: 'sec-basis', title: '5. 基准探测依据说明' },
+  { id: 'sec-faq', title: '6. 常见疑问' },
+];
+
+const rows = PROVIDERS;
+---
+
+<BaseLayout
+  title={`架构对比表：2027年多协议节点与专线方案一览 - ${SITE_CONFIG.name}`}
+  description="面向开发者与跨境办公团队的节点架构对比表，支持按专线类型、并发设备、内核兼容性与可用性筛选。"
+>
+  <section class="card">
+    <h2 style="margin-top:0;">本页目录</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.4rem 1.25rem;font-size:0.9rem;">
+      {tocItems.map((item) => (
+        <a href={`#${item.id}`}>{item.title}</a>
+      ))}
+    </div>
+  </section>
+
+  <nav aria-label="面包屑导航" style="font-size:0.875rem;color:var(--muted);margin-bottom:0.5rem;">
+    <a href="/">首页</a> › <span>架构对比</span>
+  </nav>
+
+  <h1>架构对比表：2027年多协议节点与专线方案一览</h1>
+  <p style="font-size:0.85rem;color:var(--muted);margin:0.25rem 0 1.25rem;">
+    {SITE_CONFIG.author.name}整理 · 发布 2026年12月3日 · 修订 2026年12月7日
+  </p>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.6rem;">
+      <span class="pill pill-tan">高可用推荐</span>
+      <strong style="font-size:1.15rem;">IPLC / IEPL 纯专线架构方案</strong>
+    </div>
+    <p style="font-size:0.9rem;color:var(--muted);margin:0 0 0.85rem;">
+      99.8% TCP 握手成功率 · 固定家宽落地 IP · 适用于 GitHub 与 API 高频调用
+    </p>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <a class="btn-primary" href="/articles/2027-iplc-airport-benchmark/">查看多协议基准实测 →</a>
+      <a class="btn-secondary" href="/reviews/">返回节点实测汇总</a>
+    </div>
+  </div>
+
+  <section id="sec-table" class="card">
+    <h2 style="margin-top:0;">1. 多协议架构与节点对比表</h2>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;align-items:center;">
+      <input
+        id="cmp-search"
+        type="search"
+        placeholder="检索方案名称..."
+        style="padding:0.45rem 0.85rem;border:1px solid var(--border);border-radius:999px;font-size:0.88rem;background:#fff;outline:none;"
+      />
+      <button type="button" class="pill pill-outline cmp-filter" data-tag="iplc" style="cursor:pointer;">纯专线</button>
+      <button type="button" class="pill pill-outline cmp-filter" data-tag="unlimited" style="cursor:pointer;">不限设备</button>
+      <button type="button" class="pill pill-outline cmp-filter" data-tag="clash" style="cursor:pointer;">支持 Mihomo / sing-box</button>
+      <button type="button" class="pill pill-outline cmp-filter" data-tag="lowrisk" style="cursor:pointer;">低风险</button>
+      <button type="button" id="cmp-reset" class="pill pill-outline" style="cursor:pointer;">重置</button>
+      <span id="cmp-count" aria-live="polite" style="font-size:0.84rem;color:var(--muted);margin-left:auto;">
+        显示 {rows.length} / {rows.length} 项
+      </span>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table id="cmp-table">
+        <thead>
+          <tr>
+            <th>顺位</th>
+            <th>服务商</th>
+            <th>月付起价</th>
+            <th>年付方案</th>
+            <th>流量配额</th>
+            <th>传输架构</th>
+            <th>优惠码 / iOS</th>
+            <th>官网入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr data-name={r.name} data-tags={r.tags.join(',')}>
+              <td>#{r.rank}</td>
+              <td><a href={r.reviewUrl}>{r.name}</a></td>
+              <td>{r.monthlyPrice ? `¥${r.monthlyPrice}/月` : '见官网'}</td>
+              <td>{r.annualPrice || '—'}</td>
+              <td>{r.mainTraffic}</td>
+              <td>{r.lineType}</td>
+              <td>{r.promo ? `${r.promo}${r.iosCode ? ` / ${r.iosCode}` : ''}` : '—'}</td>
+              <td>
+                <a href={r.url.startsWith('http') ? `/go/p-${r.rank}` : r.url} rel="nofollow sponsored noopener noreferrer" target="_blank">直达官网 →</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-metrics" class="card">
+    <h2 style="margin-top:0;">2. 架构对比的 6 项核心指标</h2>
+    <ul>
+      <li><strong>月均起价</strong>：评估团队与个人长期运维成本。</li>
+      <li><strong>流量配额</strong>：结合高倍率节点规则计算实际可用带宽。</li>
+      <li><strong>传输架构</strong>：物理内网专线在晚高峰抗丢包能力最强。</li>
+      <li><strong>并发设备</strong>：多终端开发与软路由接入需关注并发 IP 限制。</li>
+      <li><strong>内核兼容</strong>：优先选择支持标准 Mihomo 与 sing-box 的订阅。</li>
+      <li><strong>风险等级</strong>：综合服务商稳定性与历史运维记录评定。</li>
+    </ul>
+  </section>
+
+  <section id="sec-usecase" class="card">
+    <h2 style="margin-top:0;">3. 按研发与办公场景选型</h2>
+    <p>高频拉取 Git 仓库与容器镜像建议优先看「传输架构」；调用大模型 API 建议关注落地 IP 纯净度。</p>
+  </section>
+
+  <section id="sec-ai" class="card">
+    <h2 style="margin-top:0;">4. API 调用与出口纯净度要求</h2>
+    <p>建议在分流规则中将 OpenAI 与 Anthropic 接口域名锁定至固定家宽落地节点，避免频繁切换出口触发风控。</p>
+  </section>
+
+  <section id="sec-basis" class="card">
+    <h2 style="margin-top:0;">5. 基准探测依据说明</h2>
+    <p>所有指标均基于晚高峰连续七天自动化脚本探测采集。</p>
+  </section>
+
+  <section id="sec-faq" class="card">
+    <h2 style="margin-top:0;">6. 常见疑问</h2>
+    <p style="margin-bottom:0;">
+      客户端规则配置请查阅 <a href="/clients/">客户端配置文档</a> 或前往 <a href="/tools">实用工具索引</a>。
+    </p>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const search = document.getElementById('cmp-search');
+      const buttons = Array.from(document.querySelectorAll('.cmp-filter'));
+      const reset = document.getElementById('cmp-reset');
+      const rows = Array.from(document.querySelectorAll('#cmp-table tbody tr'));
+      const count = document.getElementById('cmp-count');
+      const active = new Set();
+
+      function apply() {
+        const q = (search?.value || '').trim().toLowerCase();
+        let shown = 0;
+        rows.forEach((tr) => {
+          const name = (tr.getAttribute('data-name') || '').toLowerCase();
+          const tags = (tr.getAttribute('data-tags') || '').split(',');
+          const matchQ = !q || name.includes(q);
+          const matchTags = Array.from(active).every((t) => tags.includes(t));
+          const ok = matchQ && matchTags;
+          tr.style.display = ok ? '' : 'none';
+          if (ok) shown++;
+        });
+        if (count) count.textContent = `显示 ${shown} / ${rows.length} 项`;
+      }
+
+      search?.addEventListener('input', apply);
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.getAttribute('data-tag');
+          if (!tag) return;
+          if (active.has(tag)) {
+            active.delete(tag);
+            btn.classList.remove('pill-sage');
+            btn.classList.add('pill-outline');
+          } else {
+            active.add(tag);
+            btn.classList.remove('pill-outline');
+            btn.classList.add('pill-sage');
+          }
+          apply();
+        });
+      });
+      reset?.addEventListener('click', () => {
+        active.clear();
+        if (search) search.value = '';
+        buttons.forEach((b) => {
+          b.classList.remove('pill-sage');
+          b.classList.add('pill-outline');
+        });
+        apply();
+      });
+    })();
+  </script>
+</BaseLayout>

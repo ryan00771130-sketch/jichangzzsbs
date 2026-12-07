@@ -1,0 +1,74 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../site.config';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const categoryName = SITE_CONFIG.categories[post.data.category];
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: categoryName, url: `/category/${post.data.category}` },
+  { name: post.data.title, url: `/articles/${post.id}/` },
+];
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  keywords={post.data.keywords}
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  cover={post.data.cover}
+  breadcrumbs={breadcrumbs}
+  faq={post.data.faq}
+  isArticle={true}
+>
+  <article class="card">
+    <nav aria-label="面包屑导航" style="font-size:0.875rem;margin-bottom:1rem;">
+      <a href="/">首页</a> / <a href={`/category/${post.data.category}`}>{categoryName}</a> / <span>{post.data.title}</span>
+    </nav>
+    <h1>{post.data.title}</h1>
+    <p style="font-size:0.875rem;color:var(--muted);">
+      作者：{SITE_CONFIG.author.name} · 发布：{post.data.pubDate.toISOString().slice(0, 10)}
+      {post.data.updatedDate && ` · 修订：${post.data.updatedDate.toISOString().slice(0, 10)}`}
+    </p>
+    {post.data.cover && (
+      <img
+        src={post.data.cover}
+        alt={post.data.coverAlt || post.data.title}
+        style="max-width:100%;height:auto;border-radius:6px;margin:1rem 0;"
+      />
+    )}
+    <Content />
+
+    {post.data.faq && post.data.faq.length > 0 && (
+      <section style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+        <h2 id="faq">常见疑问与排障指引</h2>
+        {post.data.faq.map((item) => (
+          <div style="margin-bottom:1rem;">
+            <h3>{item.question}</h3>
+            <p>
+              {item.answer}
+              {item.link && (
+                <>
+                  {' '}
+                  <a href={item.link}>{item.linkText || '查看对应文档'}</a>
+                </>
+              )}
+            </p>
+          </div>
+        ))}
+      </section>
+    )}
+  </article>
+</BaseLayout>

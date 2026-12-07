@@ -1,0 +1,182 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../site.config';
+
+const tutorials = (await getCollection('posts'))
+  .filter((p) => p.data.category === 'jiaocheng')
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const tocItems = [
+  { id: 'sec-intro', title: '1. 客户端选型与内核文档总览' },
+  { id: 'sec-lookup', title: '2. 全平台客户端速查表' },
+  { id: 'sec-rules', title: '3. 跨平台部署核心原则' },
+  { id: 'sec-official', title: '4. 开源通用内核与私有客户端对比' },
+  { id: 'sec-compare', title: '5. 主流客户端技术特性对比' },
+  { id: 'sec-mistakes', title: '6. 部署阶段高频配置失误' },
+  { id: 'sec-articles', title: '7. 站内技术文档索引' },
+  { id: 'sec-faq', title: '8. 常见排障疑问' },
+  { id: 'sec-cta', title: '9. 返回节点实测与导航' },
+];
+---
+
+<BaseLayout
+  title={`客户端配置文档与内核选型指南 - ${SITE_CONFIG.name}`}
+  description="面向技术用户的全平台代理客户端选型与配置文档，涵盖 Mihomo、sing-box 内核对比、TUN 模式部署与常见配置失误排查。"
+>
+  <section class="card">
+    <h2 style="margin-top:0;">本页目录</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.4rem 1.25rem;font-size:0.9rem;">
+      {tocItems.map((item) => (
+        <a href={`#${item.id}`}>{item.title}</a>
+      ))}
+    </div>
+  </section>
+
+  <nav aria-label="面包屑导航" style="font-size:0.875rem;color:var(--muted);margin-bottom:0.5rem;">
+    <a href="/">首页</a> › <span>配置文档</span>
+  </nav>
+
+  <h1>客户端配置文档与内核选型指南</h1>
+  <p style="font-size:0.85rem;color:var(--muted);margin:0.25rem 0 1.25rem;">
+    {SITE_CONFIG.author.name}整理 · 发布 2026年12月4日 · 修订 2026年12月7日 · {tutorials.length} 篇技术文档
+  </p>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.6rem;">
+      <span class="pill pill-tan">高可用推荐</span>
+      <strong style="font-size:1.15rem;">Clash Verge Rev（Mihomo 内核桌面端）</strong>
+    </div>
+    <p style="font-size:0.9rem;color:var(--muted);margin:0 0 0.85rem;">
+      跨平台开源 · 支持 TUN 虚拟网卡接管终端 · 兼容 GeoSite / GeoIP 分流规则
+    </p>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <a class="btn-primary" href="/articles/clash-verge-rev-setup/">阅读分流配置文档 →</a>
+      <a class="btn-secondary" href="/tools">开源内核发布页</a>
+    </div>
+  </div>
+
+  <section id="sec-intro" class="card">
+    <h2 style="margin-top:0;">1. 客户端选型与内核文档总览</h2>
+    <p>
+      本页汇总桌面端、移动端与网关级代理客户端的选型参考。所有文档均保持纯粹的技术中立性，仅涉及通用订阅导入与规则分流逻辑。
+    </p>
+  </section>
+
+  <section id="sec-lookup">
+    <h2>2. 全平台客户端速查表</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>运行平台</th>
+          <th>推荐程序</th>
+          <th>底层内核</th>
+          <th>获取途径</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Windows / macOS / Linux</td>
+          <td>Clash Verge Rev</td>
+          <td>Mihomo</td>
+          <td><a href="/tools">GitHub 官方仓库</a></td>
+        </tr>
+        <tr>
+          <td>iOS / iPadOS</td>
+          <td>Shadowrocket</td>
+          <td>内置多协议引擎</td>
+          <td>海外区 App Store</td>
+        </tr>
+        <tr>
+          <td>Android / 路由器</td>
+          <td>sing-box / Mihomo</td>
+          <td>sing-box / Mihomo</td>
+          <td><a href="/tools">GitHub 官方仓库</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-rules" class="card">
+    <h2 style="margin-top:0;">3. 跨平台部署核心原则</h2>
+    <ul>
+      <li>生产环境优先采用开源可审计的客户端程序，避免来源不明的二进制分发包。</li>
+      <li>需要接管命令行工具流量时，务必启用 TUN 虚拟网卡模式。</li>
+      <li>定期更新 GeoIP 与 GeoSite 地理数据库，确保国内开发镜像源直连分流准确。</li>
+    </ul>
+  </section>
+
+  <section id="sec-official" class="card">
+    <h2 style="margin-top:0;">4. 开源通用内核与私有客户端对比</h2>
+    <p>
+      通用开源客户端支持标准订阅格式，方便同时管理多套主备线路并自定义分流规则；而服务商私有客户端通常绑定单一账号体系，扩展性受限。
+    </p>
+  </section>
+
+  <section id="sec-compare">
+    <h2>5. 主流客户端技术特性对比</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>程序名称</th>
+          <th>支持平台</th>
+          <th>开源状态</th>
+          <th>TUN 支持</th>
+          <th>规则扩展性</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Clash Verge Rev</td>
+          <td>Win / Mac / Linux</td>
+          <td>开源</td>
+          <td>原生支持</td>
+          <td>高</td>
+        </tr>
+        <tr>
+          <td>sing-box</td>
+          <td>全平台</td>
+          <td>开源</td>
+          <td>原生支持</td>
+          <td>极高</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-mistakes" class="card">
+    <h2 style="margin-top:0;">6. 部署阶段高频配置失误</h2>
+    <ul>
+      <li>本地同时运行多个代理监听端口引发冲突。</li>
+      <li>系统时钟未同步导致 TLS 证书校验失败。</li>
+      <li>误开全局代理模式导致国内请求绕行海外。</li>
+      <li>未配置远程可信 DNS 引发 DNS 泄漏。</li>
+    </ul>
+  </section>
+
+  <section id="sec-articles">
+    <h2>7. 站内技术文档索引</h2>
+    {tutorials.map((post) => (
+      <article class="card">
+        <h3 style="margin-top:0;">
+          <a href={`/articles/${post.id}/`}>{post.data.title}</a>
+        </h3>
+        <p style="margin-bottom:0;color:var(--muted);">{post.data.description}</p>
+      </article>
+    ))}
+  </section>
+
+  <section id="sec-faq" class="card">
+    <h2 style="margin-top:0;">8. 常见排障疑问</h2>
+    <p>
+      终端无代理或 DNS 泄漏排查步骤，请直接查阅 <a href="/articles/clash-verge-rev-setup/">Clash Verge Rev 分流配置文档</a>。
+    </p>
+  </section>
+
+  <section id="sec-cta" class="card">
+    <h2 style="margin-top:0;">9. 返回节点实测与导航</h2>
+    <p style="margin-bottom:0;">
+      完成客户端部署后，可前往 <a href="/reviews/">节点实测汇总</a> 或 <a href="/nav">机场导航</a> 对比不同协议架构。
+    </p>
+  </section>
+</BaseLayout>

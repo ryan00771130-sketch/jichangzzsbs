@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../site.config';
+
+export function getStaticPaths() {
+  return Object.keys(SITE_CONFIG.categories).map((category) => ({
+    params: { category },
+  }));
+}
+
+const { category } = Astro.params;
+const categoryName = SITE_CONFIG.categories[category as keyof typeof SITE_CONFIG.categories];
+const posts = (await getCollection('posts'))
+  .filter((p) => p.data.category === category)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout
+  title={`${categoryName} - ${SITE_CONFIG.name}`}
+  description={`${SITE_CONFIG.name}${categoryName}归档，收录跨境网络架构、多协议节点实测与客户端排障文档。`}
+>
+  <h1>{categoryName}</h1>
+  {posts.map((post) => (
+    <article class="card">
+      <h2><a href={`/articles/${post.id}/`}>{post.data.title}</a></h2>
+      <p>{post.data.description}</p>
+    </article>
+  ))}
+</BaseLayout>

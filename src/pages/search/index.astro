@@ -1,0 +1,102 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../site.config';
+
+const posts = await getCollection('posts');
+const searchItems = [
+  ...posts.map((p) => ({
+    title: p.data.title,
+    description: p.data.description,
+    url: `/articles/${p.id}/`,
+    category: SITE_CONFIG.categories[p.data.category],
+  })),
+  { title: '节点实测汇总', description: '2027年多协议架构与专线基准报告', url: '/reviews/', category: '专题页' },
+  { title: '架构对比表', description: '多协议节点与专线方案一览', url: '/compare/', category: '专题页' },
+  { title: '客户端配置文档', description: '全平台客户端选型与内核文档总览', url: '/clients/', category: '专题页' },
+  { title: '实用工具与开源内核索引', description: '开源代理内核发布页与 DNS 诊断平台', url: '/tools', category: '工具页' },
+];
+---
+
+<BaseLayout
+  title={`搜索本站 - ${SITE_CONFIG.name}`}
+  description={`在${SITE_CONFIG.name}全站检索多协议节点实测、分流配置文档与排障手册。`}
+>
+  <nav aria-label="面包屑导航" style="font-size:0.875rem;color:var(--muted);margin-bottom:0.5rem;">
+    <a href="/">首页</a> › <span>搜索</span>
+  </nav>
+
+  <h1>搜索本站</h1>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.6rem;">
+      <span class="pill pill-tan">高可用推荐</span>
+      <strong style="font-size:1.15rem;">IPLC / IEPL 纯专线架构方案</strong>
+    </div>
+    <p style="font-size:0.9rem;color:var(--muted);margin:0 0 0.85rem;">
+      99.8% TCP 握手成功率 · 固定家宽落地 IP · 适用于 GitHub 与 API 高频调用
+    </p>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <a class="btn-primary" href="/articles/2027-iplc-airport-benchmark/">查看多协议基准实测 →</a>
+      <a class="btn-secondary" href="/articles/clash-verge-rev-setup/">分流规则配置文档</a>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:0.65rem;align-items:center;margin-bottom:0.85rem;">
+    <input
+      id="site-search-input"
+      type="search"
+      placeholder="检索协议、分流规则、排障手册，如：Reality、TUN、GeoIP"
+      style="flex:1;padding:0.7rem 1.15rem;border:1px solid var(--border);border-radius:999px;font-size:0.95rem;background:#fff;outline:none;"
+    />
+    <button id="site-search-btn" type="button" class="btn-primary" style="border:none;cursor:pointer;padding:0.7rem 1.4rem;">搜索</button>
+  </div>
+
+  <p id="site-search-status" style="font-size:0.85rem;color:var(--muted);margin-bottom:1.25rem;">
+    输入关键词开始搜索，共 {searchItems.length} 个页面。
+  </p>
+
+  <div id="site-search-results"></div>
+
+  <script is:inline define:vars={{ searchItems }}>
+    (() => {
+      const input = document.getElementById('site-search-input');
+      const btn = document.getElementById('site-search-btn');
+      const status = document.getElementById('site-search-status');
+      const results = document.getElementById('site-search-results');
+
+      function runSearch() {
+        const q = (input?.value || '').trim().toLowerCase();
+        if (!q) {
+          if (status) status.textContent = `输入关键词开始搜索，共 ${searchItems.length} 个页面。`;
+          if (results) results.innerHTML = '';
+          return;
+        }
+        const matched = searchItems.filter(
+          (item) =>
+            item.title.toLowerCase().includes(q) ||
+            item.description.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q)
+        );
+        if (status) status.textContent = `找到 ${matched.length} 个相关页面（关键词：${q}）`;
+        if (results) {
+          results.innerHTML = matched
+            .map(
+              (item) =>
+                `<article class="card"><span class="pill pill-outline">${item.category}</span><h3 style="margin-top:0.5rem;"><a href="${item.url}">${item.title}</a></h3><p style="margin-bottom:0;color:var(--muted);">${item.description}</p></article>`
+            )
+            .join('');
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const initQ = params.get('q');
+      if (initQ && input) {
+        input.value = initQ;
+        runSearch();
+      }
+      input?.addEventListener('input', runSearch);
+      btn?.addEventListener('click', runSearch);
+    })();
+  </script>
+</BaseLayout>

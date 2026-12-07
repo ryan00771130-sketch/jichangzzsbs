@@ -1,0 +1,139 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../site.config';
+import { PROVIDERS } from '../../data/providers';
+
+const reviews = (await getCollection('posts'))
+  .filter((p) => p.data.category === 'review')
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const tocItems = [
+  { id: 'cat-iplc', title: '1. 纯专线架构实测' },
+  { id: 'cat-bgp', title: '2. BGP 混合中转实测' },
+  { id: 'cat-direct', title: '3. 轻量直连方案评估' },
+  { id: 'spec-table', title: '4. 多协议规格与可用性总表' },
+  { id: 'recent-reviews', title: '5. 最近更新的基准报告' },
+  { id: 'review-faq', title: '6. 探测方法与常见疑问' },
+];
+---
+
+<BaseLayout
+  title={`节点实测：2027年多协议架构与专线基准报告 - ${SITE_CONFIG.name}`}
+  description="面向开发者与跨境办公团队的2027年节点实测汇总，涵盖 IPLC 专线、BGP 中转与轻量直连方案的握手成功率与可用性对比。"
+>
+  <section class="card">
+    <h2 style="margin-top:0;">本页目录</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.4rem 1.25rem;font-size:0.9rem;">
+      {tocItems.map((item) => (
+        <a href={`#${item.id}`}>{item.title}</a>
+      ))}
+    </div>
+  </section>
+
+  <nav aria-label="面包屑导航" style="font-size:0.875rem;color:var(--muted);margin-bottom:0.5rem;">
+    <a href="/">首页</a> › <span>节点实测</span>
+  </nav>
+
+  <h1>节点实测：2027年多协议架构与专线基准报告</h1>
+  <p style="font-size:0.85rem;color:var(--muted);margin:0.25rem 0 1.25rem;">
+    {SITE_CONFIG.author.name}整理 · 发布 2026年12月3日 · 修订 2026年12月7日 · {reviews.length} 份基准报告
+  </p>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.6rem;">
+      <span class="pill pill-tan">高可用推荐</span>
+      <strong style="font-size:1.15rem;">神行加速（2025年9月开业 · IEPL 专线）</strong>
+    </div>
+    <p style="font-size:0.9rem;color:var(--muted);margin:0 0 0.85rem;">
+      IEPL 专线 · VLESS 协议 · 不限并发设备 · 8折券 sx0077 · iOS识别码 sxjs
+    </p>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+      <span class="pill pill-outline">年付特惠 ¥96/年 (60G/月)</span>
+      <span class="pill pill-outline">性价比包 ¥19.88/月 (100G)</span>
+      <span class="pill pill-outline">不限时小包 ¥99 (100G)</span>
+    </div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <a class="btn-primary" href="/go/p-1" rel="nofollow sponsored noopener noreferrer" target="_blank">访问 神行加速 官网 →</a>
+      <a class="btn-secondary" href="/articles/2027-iplc-airport-benchmark/">查看多协议基准实测</a>
+    </div>
+  </div>
+
+  <p style="color:var(--muted);font-size:0.95rem;">
+    本页汇总{SITE_CONFIG.name}已完成的节点实测报告，可配合 <a href="/">技术文档首页</a> 与 <a href="/nav">机场导航</a> 检索使用。
+  </p>
+
+  <section id="cat-iplc">
+    <h2>1. 15 家专线服务商技术档案</h2>
+    {PROVIDERS.map((p) => (
+      <article class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <strong>#{p.rank} {p.name}</strong>
+          <span class="pill pill-outline">{p.lineType} · {p.founded}</span>
+        </div>
+        <p style="font-size:0.86rem;color:var(--muted);margin:0.4rem 0;">
+          协议：{p.protocol} · 并发：{p.devices} · 支付：{p.payment}
+          {p.promo && ` · 优惠码：${p.promo}`}
+          {p.iosCode && ` · iOS识别码：${p.iosCode}`}
+        </p>
+        <p style="margin:0.5rem 0 0.85rem;">{p.summary}</p>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <a class="btn-primary" href={`/go/p-${p.rank}`} rel="nofollow sponsored noopener noreferrer" target="_blank">访问 {p.name} 官网 →</a>
+          <a class="btn-secondary" href={p.reviewUrl}>查看技术档案</a>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section id="cat-bgp" class="card">
+    <h2 style="margin-top:0;">2. BGP 混合中转实测</h2>
+    <p>兼顾成本与跨网延迟，适合日常开发与远程桌面连接。</p>
+  </section>
+
+  <section id="cat-direct" class="card">
+    <h2 style="margin-top:0;">3. 轻量直连方案评估</h2>
+    <p>适合低频文档查阅与临时备用，不建议用于大体积镜像同步。</p>
+  </section>
+
+  <section id="spec-table">
+    <h2>4. 多协议规格与可用性总表</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>方案类型</th>
+          <th>传输方式</th>
+          <th>适用场景</th>
+          <th>断流率</th>
+          <th>月均成本区间</th>
+          <th>基准报告</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>纯专线架构</td>
+          <td>IPLC / IEPL</td>
+          <td>团队协作与高频接口调用</td>
+          <td>0.1%</td>
+          <td>50–90元</td>
+          <td><a href="/articles/2027-iplc-airport-benchmark/">查看基准</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="recent-reviews" class="card">
+    <h2 style="margin-top:0;">5. 最近更新的基准报告</h2>
+    <ul>
+      {reviews.map((post) => (
+        <li>
+          <a href={`/articles/${post.id}/`}>{post.data.title}</a>（{post.data.pubDate.toISOString().slice(0, 10)}）
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="review-faq" class="card">
+    <h2 style="margin-top:0;">6. 探测方法与常见疑问</h2>
+    <p>所有数据均基于晚高峰连续七天自动化探测采集。客户端分流配置请参考 <a href="/articles/clash-verge-rev-setup/">Clash Verge Rev 分流配置文档</a>。</p>
+  </section>
+</BaseLayout>

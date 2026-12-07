@@ -1,0 +1,28 @@
+---
+import { PROVIDERS } from '../../data/providers';
+
+export function getStaticPaths() {
+  return PROVIDERS.filter((p) => p.url.startsWith('http')).map((p) => ({
+    params: { slug: `p-${p.rank}` },
+    props: { target: p.url, name: p.name },
+  }));
+}
+
+const { target, name } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <title>正在前往 {name}...</title>
+  </head>
+  <body>
+    <p>正在跳转至 {name} 官网，如未自动跳转请 <a href={target} rel="nofollow sponsored noopener noreferrer">点击这里</a>。</p>
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target);
+    </script>
+  </body>
+</html>

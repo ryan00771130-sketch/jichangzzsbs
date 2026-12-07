@@ -1,0 +1,506 @@
+---
+import { SITE_CONFIG } from '../site.config';
+
+interface FaqItem {
+  question: string;
+  answer: string;
+  link?: string;
+  linkText?: string;
+}
+
+interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  keywords?: string[];
+  pubDate?: Date;
+  updatedDate?: Date;
+  cover?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  faq?: FaqItem[];
+  isArticle?: boolean;
+}
+
+const {
+  title,
+  description,
+  keywords = ['2027机场推荐', '科学上网', '节点实测', '配置文档'],
+  pubDate,
+  updatedDate,
+  cover,
+  breadcrumbs = [],
+  faq = [],
+  isArticle = false,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, SITE_CONFIG.domain).toString();
+
+const blogPostingSchema = isArticle && pubDate
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: title,
+      description,
+      url: canonicalURL,
+      datePublished: pubDate.toISOString(),
+      dateModified: (updatedDate || pubDate).toISOString(),
+      image: cover ? new URL(cover, SITE_CONFIG.domain).toString() : SITE_CONFIG.publisher.logo,
+      author: {
+        '@type': 'Person',
+        name: SITE_CONFIG.author.name,
+        jobTitle: SITE_CONFIG.author.jobTitle,
+        url: SITE_CONFIG.author.url,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: SITE_CONFIG.publisher.name,
+        logo: {
+          '@type': 'ImageObject',
+          url: SITE_CONFIG.publisher.logo,
+        },
+      },
+    }
+  : null;
+
+const breadcrumbSchema =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.name,
+          item: new URL(item.url, SITE_CONFIG.domain).toString(),
+        })),
+      }
+    : null;
+
+const faqSchema =
+  faq.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faq.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
+      }
+    : null;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords.join(', ')} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    {SITE_CONFIG.msvalidate && <meta name="msvalidate.01" content={SITE_CONFIG.msvalidate} />}
+    {blogPostingSchema && <script type="application/ld+json" set:html={JSON.stringify(blogPostingSchema)} />}
+    {breadcrumbSchema && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />}
+    {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+    <style is:global>
+      :root {
+        --bg: #F5F2EB;
+        --surface: #FAF8F4;
+        --text: #22201D;
+        --muted: #757066;
+        --accent: #6F7D5C;
+        --accent-hover: #5c694b;
+        --tan: #B89B72;
+        --border: #E5DFD3;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.75;
+        font-size: 16px;
+      }
+      h1 {
+        font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+        font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+        line-height: 1.28;
+        margin: 0.5rem 0 0.75rem;
+        color: var(--text);
+      }
+      h2 {
+        font-size: 1.4rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.5rem;
+        position: relative;
+      }
+      h2::after {
+        content: '';
+        display: block;
+        width: 42px;
+        height: 3px;
+        background: var(--accent);
+        margin-top: 0.45rem;
+        border-radius: 2px;
+      }
+      h3 {
+        font-size: 1.1rem;
+        margin: 1.25rem 0 0.5rem;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      header {
+        background: rgba(250, 248, 244, 0.92);
+        border-bottom: 1px solid var(--border);
+        padding: 0.85rem 1.5rem;
+      }
+      .nav-inner {
+        max-width: 1040px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .brand-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        color: var(--text);
+      }
+      .brand-wrap:hover { text-decoration: none; }
+      .monogram {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+      }
+      .brand-title {
+        font-weight: 700;
+        font-size: 1.05rem;
+        line-height: 1.2;
+      }
+      .brand-sub {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      nav a {
+        color: var(--text);
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.9rem;
+      }
+      nav a:hover, nav a.active {
+        background: rgba(111, 125, 92, 0.12);
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .nav-dropdown {
+        position: relative;
+      }
+      .nav-dropdown-btn {
+        background: transparent;
+        border: none;
+        color: var(--text);
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .nav-dropdown:hover .nav-dropdown-btn,
+      .nav-dropdown:focus-within .nav-dropdown-btn {
+        background: rgba(111, 125, 92, 0.12);
+        color: var(--accent);
+      }
+      .mega-menu {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 0.5rem);
+        width: 560px;
+        max-width: 92vw;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.25rem;
+        box-shadow: 0 12px 32px rgba(34, 32, 29, 0.12);
+        z-index: 50;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+      }
+      .nav-dropdown:hover .mega-menu,
+      .nav-dropdown:focus-within .mega-menu {
+        display: grid;
+      }
+      .mega-col-title {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+      }
+      .mega-item {
+        display: block;
+        padding: 0.45rem 0.55rem;
+        border-radius: 8px;
+        color: var(--text);
+        margin-bottom: 0.25rem;
+      }
+      .mega-item:hover {
+        background: rgba(111, 125, 92, 0.1);
+        text-decoration: none;
+      }
+      .mega-item strong {
+        display: block;
+        font-size: 0.88rem;
+      }
+      .mega-item span {
+        display: block;
+        font-size: 0.76rem;
+        color: var(--muted);
+        line-height: 1.35;
+      }
+      main {
+        max-width: 1040px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 16px rgba(34, 32, 29, 0.04);
+      }
+      .pill {
+        display: inline-block;
+        padding: 0.2rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+      .pill-sage { background: var(--accent); color: #fff; }
+      .pill-tan { background: var(--tan); color: #fff; }
+      .pill-outline {
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+      }
+      .btn-primary {
+        display: inline-block;
+        background: var(--accent);
+        color: #fff;
+        padding: 0.55rem 1.2rem;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        text-decoration: none;
+      }
+      .btn-secondary {
+        display: inline-block;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+        padding: 0.55rem 1.2rem;
+        border-radius: 999px;
+        font-size: 0.9rem;
+      }
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        text-decoration: none;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.25rem 0;
+        font-size: 0.9rem;
+        background: var(--surface);
+      }
+      th, td {
+        border: 1px solid var(--border);
+        padding: 0.65rem 0.8rem;
+        text-align: left;
+      }
+      th { background: #EFECE4; font-weight: 600; }
+      footer {
+        margin-top: 4rem;
+        background: #443D34;
+        color: #E5DFD3;
+        padding: 3rem 1.5rem 2rem;
+        font-size: 0.85rem;
+      }
+      .footer-inner {
+        max-width: 1040px;
+        margin: 0 auto;
+      }
+      .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1.75rem 1.5rem;
+        margin: 2rem 0;
+      }
+      .footer-col h4 {
+        margin: 0 0 0.7rem;
+        color: #A8A095;
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      .footer-col ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .footer-col li { margin-bottom: 0.4rem; }
+      .footer-col a { color: #FAF8F4; }
+      .footer-col a:hover { color: #B89B72; }
+      .footer-bottom {
+        border-top: 1px solid rgba(229, 223, 211, 0.16);
+        padding-top: 1.25rem;
+        color: #A8A095;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="nav-inner">
+        <a class="brand-wrap" href="/">
+          <span class="monogram">ZZ</span>
+          <span>
+            <span class="brand-title" style="display:block;">{SITE_CONFIG.name}</span>
+            <span class="brand-sub">跨境网络架构与节点实测 · 技术文档</span>
+          </span>
+        </a>
+        <nav>
+          <a href="/" class={Astro.url.pathname === '/' ? 'active' : ''}>首页</a>
+          <a href="/reviews/" class={Astro.url.pathname.startsWith('/reviews') ? 'active' : ''}>节点实测</a>
+          <a href="/compare/" class={Astro.url.pathname.startsWith('/compare') ? 'active' : ''}>机场对比</a>
+          <div class="nav-dropdown">
+            <button type="button" class="nav-dropdown-btn">教程与知识 ▾</button>
+            <div class="mega-menu">
+              <div>
+                <div class="mega-col-title">选架构</div>
+                <a class="mega-item" href="/nav"><strong>分类导航</strong><span>专线、中转与直连归档</span></a>
+                <a class="mega-item" href="/#sec-3"><strong>采购核验</strong><span>五项技术指标核对清单</span></a>
+              </div>
+              <div>
+                <div class="mega-col-title">学会用</div>
+                <a class="mega-item" href="/clients/"><strong>配置文档</strong><span>Mihomo、sing-box 内核</span></a>
+                <a class="mega-item" href="/reviews/"><strong>节点实测</strong><span>IPLC 与多协议基准</span></a>
+                <a class="mega-item" href="/tools"><strong>实用工具</strong><span>开源仓库与诊断平台</span></a>
+              </div>
+              <div>
+                <div class="mega-col-title">排障</div>
+                <a class="mega-item" href="/articles/clash-verge-rev-setup/"><strong>排障手册</strong><span>终端无代理与 DNS 泄漏</span></a>
+                <a class="mega-item" href="/category/jiaocheng"><strong>文档库</strong><span>分流规则与协议选型</span></a>
+              </div>
+            </div>
+          </div>
+          <a href="/search/" class="pill-outline" style="border:1px solid var(--border);background:#fff;">搜索</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <div class="footer-inner">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+          <span class="monogram">ZZ</span>
+          <strong style="font-size:1.05rem;color:#FAF8F4;">{SITE_CONFIG.name}</strong>
+        </div>
+        <p style="color:#C7BFB3;max-width:680px;margin:0 0 1.5rem;line-height:1.6;">
+          {SITE_CONFIG.description}
+        </p>
+        <div class="footer-grid">
+          <div class="footer-col">
+            <h4>架构分类</h4>
+            <ul>
+              <li><a href="/#sec-5">轻量直连方案</a></li>
+              <li><a href="/#sec-9">IPLC / IEPL 专线</a></li>
+              <li><a href="/#sec-7">API 出口纯净度</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>节点实测</h4>
+            <ul>
+              <li><a href="/reviews/">节点实测汇总</a></li>
+              <li><a href="/articles/2027-iplc-airport-benchmark/">2027 专线节点基准</a></li>
+              <li><a href="/compare/">架构全景对比表</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>采购核验</h4>
+            <ul>
+              <li><a href="/#sec-2">内核与规则集基础</a></li>
+              <li><a href="/#sec-3">五项技术核验清单</a></li>
+              <li><a href="/#sec-18">高危信号规避</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>配置文档</h4>
+            <ul>
+              <li><a href="/clients/">客户端配置文档</a></li>
+              <li><a href="/articles/clash-verge-rev-setup/">Clash Verge Rev 分流</a></li>
+              <li><a href="/tools">开源内核仓库</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>排障手册</h4>
+            <ul>
+              <li><a href="/#sec-16">终端无代理 / DNS 泄漏</a></li>
+              <li><a href="/#sec-15">跨境链路抖动分析</a></li>
+              <li><a href="/search/">全站搜索</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>本站</h4>
+            <ul>
+              <li><a href="/nav">机场导航</a></li>
+              <li><a href="/llms.txt">llms.txt 索引</a></li>
+              <li><a href="/sitemap-index.xml">站点地图</a></li>
+              <li><a href={SITE_CONFIG.social.telegram} rel="noopener noreferrer" target="_blank">Telegram 频道</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2027 {SITE_CONFIG.name} · 作者：{SITE_CONFIG.author.name}</span>
+          <span>面向开发者与跨境办公的技术参考文档</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

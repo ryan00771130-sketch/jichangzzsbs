@@ -1,0 +1,267 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../site.config';
+import { HOME_SECTIONS } from '../data/sections';
+import { PROVIDERS } from '../data/providers';
+
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const tocItems = [
+  { id: 'sec-1', title: '1. 核心结论：开发者与团队如何选线' },
+  { id: 'sec-2', title: '2. 代理基础概念：内核、规则集与订阅' },
+  { id: 'sec-3', title: '3. 采购前五项技术核验清单' },
+  { id: 'sec-4', title: '4. 近期节点基准实测归档' },
+  { id: 'sec-5', title: '5. 轻量直连型方案适用边界' },
+  { id: 'sec-6', title: '6. GitHub 与容器镜像拉取吞吐测试' },
+  { id: 'sec-7', title: '7. 大模型 API 调用与出口纯净度' },
+  { id: 'sec-8', title: '8. 多协议架构与可用性全景对比表' },
+  { id: 'sec-9', title: '9. 内网专线与 BGP 中转技术差异' },
+  { id: 'sec-10', title: '10. 落地 IP 类型（机房 vs 家宽）' },
+  { id: 'sec-11', title: '11. 传输层协议选型（Reality / Hysteria2 / Trojan）' },
+  { id: 'sec-12', title: '12. 桌面端 Mihomo 与 sing-box 内核对比' },
+  { id: 'sec-13', title: '13. 移动端与路由器透明代理方案' },
+  { id: 'sec-14', title: '14. 流量计费倍率与并发连接限制' },
+  { id: 'sec-15', title: '15. 跨境链路抖动与丢包根因分析' },
+  { id: 'sec-16', title: '16. 终端无代理与 DNS 泄漏排障' },
+  { id: 'sec-17', title: '17. 订阅周期与多节点容灾策略' },
+  { id: 'sec-18', title: '18. 服务商高危信号与风控规避' },
+  { id: 'sec-19', title: '19. 自动化探测脚本与基准环境' },
+  { id: 'sec-20', title: '20. 技术文档索引与诊断工具入口' },
+];
+
+const sectionMap = Object.fromEntries(HOME_SECTIONS.map((s) => [s.id, s]));
+const renderSec = (id: string) => sectionMap[id];
+---
+
+<BaseLayout title={SITE_CONFIG.title} description={SITE_CONFIG.description}>
+  <section style="margin-bottom:1.75rem;">
+    <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+      <span class="pill pill-sage">架构实测</span>
+      <span style="font-size:0.85rem;color:var(--muted);">2026 年 12 月更新 · 面向开发者与跨境办公团队</span>
+    </div>
+    <h1>2027机场推荐跨境网络架构与科学上网技术文档</h1>
+    <p style="font-size:0.85rem;color:var(--muted);margin:0.25rem 0 1.25rem;">
+      {SITE_CONFIG.author.name}整理 · 发布 2026年12月3日 · 修订 2026年12月7日
+    </p>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.6rem;">
+        <span class="pill pill-tan">高可用推荐</span>
+        <strong style="font-size:1.15rem;">神行加速（2025年9月开业 · IEPL 专线）</strong>
+      </div>
+      <p style="font-size:0.9rem;color:var(--muted);margin:0 0 0.85rem;">
+        IEPL 专线 · VLESS 协议 · 不限并发设备 · 支付宝/微信/USDT · 风险 低
+      </p>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+        <span class="pill pill-outline">年付特惠 ¥96/年 (60G/月)</span>
+        <span class="pill pill-outline">性价比包 ¥19.88/月 (100G)</span>
+        <span class="pill pill-outline">不限时小包 ¥99 (100G)</span>
+      </div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.9rem;">
+        <a class="btn-primary" href="/go/p-1" rel="nofollow sponsored noopener noreferrer" target="_blank">访问 神行加速 官网 →</a>
+        <a class="btn-secondary" href="/articles/2027-iplc-airport-benchmark/">查看技术档案</a>
+      </div>
+      <div style="font-size:0.85rem;color:var(--muted);display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <span>8折优惠券：</span>
+        <code style="background:#fff;border:1px solid var(--border);padding:0.15rem 0.5rem;border-radius:6px;color:var(--text);">sx0077</code>
+        <button type="button" onclick="navigator.clipboard?.writeText('sx0077');this.textContent='已复制';" style="border:1px solid var(--border);background:#fff;border-radius:6px;padding:0.15rem 0.5rem;cursor:pointer;font-size:0.8rem;">复制</button>
+        <span>iOS识别码：sxjs</span>
+      </div>
+    </div>
+
+    <form action="/search/" method="get" style="display:flex;gap:0.5rem;background:#fff;border:1px solid var(--border);border-radius:999px;padding:0.35rem 0.4rem 0.35rem 1rem;">
+      <input
+        type="text"
+        name="q"
+        placeholder="检索协议、分流规则、排障手册，如：Reality、TUN、GeoIP"
+        style="border:none;outline:none;flex:1;font-size:0.92rem;background:transparent;"
+      />
+      <button type="submit" class="btn-primary" style="border:none;cursor:pointer;">搜索</button>
+    </form>
+  </section>
+
+  {['sec-1'].map((id) => {
+    const s = renderSec(id);
+    return (
+      <section id={s.id} class="card">
+        <h2 style="margin-top:0;">{s.title}</h2>
+        {s.paragraphs.map((p) => <p>{p}</p>)}
+      </section>
+    );
+  })}
+
+  <section class="card">
+    <h2 style="margin-top:0;">本页目录（20 个核心小节）</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.4rem 1.25rem;font-size:0.9rem;">
+      {tocItems.map((item) => (
+        <a href={`#${item.id}`}>{item.title}</a>
+      ))}
+    </div>
+  </section>
+
+  <section id="sec-2" style="margin:2.25rem 0;">
+    <h2>2. 代理基础概念：内核、规则集与订阅</h2>
+    <p>部署桌面端或网关代理前，先理清以下核心组件的职责分工：</p>
+    <table>
+      <thead>
+        <tr>
+          <th>组件</th>
+          <th>技术职责</th>
+          <th>实操要点</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>底层内核</strong></td>
+          <td>如 Mihomo、sing-box，负责协议握手、加密封装与 TUN 虚拟网卡转发。</td>
+          <td>通过官方 GitHub 下载稳定版本，避免使用未知魔改包</td>
+        </tr>
+        <tr>
+          <td><strong>规则集</strong></td>
+          <td>由 GeoIP 与 GeoSite 驱动，区分国内直连与海外代理流量。</td>
+          <td>保持规则模式（Rule），定期更新地理数据库</td>
+        </tr>
+        <tr>
+          <td><strong>远程订阅</strong></td>
+          <td>服务商下发的节点拓扑与鉴权配置链接。</td>
+          <td>导入客户端后定期更新，妥善保管切勿外泄</td>
+        </tr>
+        <tr>
+          <td><strong>落地节点</strong></td>
+          <td>最终承载出口流量的境外服务器，决定延迟与 IP 纯净度。</td>
+          <td>API 与开发业务优先锁定固定家宽或低负载节点</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-3" style="margin:2.25rem 0;">
+    <h2>3. 采购前五项技术核验清单</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>核验项</th>
+          <th>关注指标</th>
+          <th>判断标准</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. 协议兼容性</strong></td>
+          <td>是否支持标准订阅格式</td>
+          <td>必须兼容 Mihomo / sing-box，不绑定私有客户端</td>
+        </tr>
+        <tr>
+          <td><strong>2. 长连接保持</strong></td>
+          <td>SSH 与 WebSocket 稳定性</td>
+          <td>晚高峰连续测试无频繁断流与连接重置</td>
+        </tr>
+        <tr>
+          <td><strong>3. 出口纯净度</strong></td>
+          <td>Cloudflare 与 API 风控率</td>
+          <td>调用 GitHub、OpenAI 等接口不频繁弹验证</td>
+        </tr>
+        <tr>
+          <td><strong>4. 并发限制</strong></td>
+          <td>同时在线设备与 IP 数</td>
+          <td>多终端或软路由接入需确认不限设备或配额充足</td>
+        </tr>
+        <tr>
+          <td><strong>5. 结算周期</strong></td>
+          <td>是否支持按月试错</td>
+          <td>初期坚持月付验证，降低单点供应商风险</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-4">
+    <h2>4. 近期节点基准实测归档（15 家服务商档案）</h2>
+    {PROVIDERS.map((p) => (
+      <article class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <strong style="font-size:1.05rem;">#{p.rank} {p.name}</strong>
+          <span class="pill pill-outline">{p.lineType} · {p.founded}</span>
+        </div>
+        <p style="font-size:0.86rem;color:var(--muted);margin:0.4rem 0;">
+          协议：{p.protocol} · 并发：{p.devices} · 支付：{p.payment}
+          {p.promo && ` · 优惠码：${p.promo}`}
+          {p.iosCode && ` · iOS识别码：${p.iosCode}`}
+        </p>
+        <p style="margin:0.45rem 0 0.85rem;">{p.summary}</p>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <a class="btn-primary" href={`/go/p-${p.rank}`} rel="nofollow sponsored noopener noreferrer" target="_blank">访问 {p.name} 官网 →</a>
+          <a class="btn-secondary" href={p.reviewUrl}>查看技术档案</a>
+        </div>
+      </article>
+    ))}
+    {posts.map((post) => (
+      <article class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <span class="pill pill-outline">{SITE_CONFIG.categories[post.data.category]}</span>
+          <span style="font-size:0.82rem;color:var(--muted);">{post.data.pubDate.toISOString().slice(0, 10)}</span>
+        </div>
+        <h3 style="margin-top:0.6rem;">
+          <a href={`/articles/${post.id}/`}>{post.data.title}</a>
+        </h3>
+        <p style="margin-bottom:0;color:var(--muted);font-size:0.95rem;">{post.data.description}</p>
+      </article>
+    ))}
+  </section>
+
+  {['sec-5', 'sec-6', 'sec-7'].map((id) => {
+    const s = renderSec(id);
+    return (
+      <section id={s.id} style="margin:2.25rem 0;">
+        <h2>{s.title}</h2>
+        {s.paragraphs.map((p) => <p>{p}</p>)}
+      </section>
+    );
+  })}
+
+  <section id="sec-8">
+    <h2>8. 多协议架构与可用性全景对比表</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>顺位</th>
+            <th>服务商</th>
+            <th>协议</th>
+            <th>传输架构</th>
+            <th>月付起步</th>
+            <th>优惠码</th>
+            <th>官网入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PROVIDERS.map((p) => (
+            <tr>
+              <td>#{p.rank}</td>
+              <td><a href={p.reviewUrl}>{p.name}</a></td>
+              <td>{p.protocol}</td>
+              <td>{p.lineType}</td>
+              <td>{p.monthlyPrice ? `¥${p.monthlyPrice}/月` : '见官网'}</td>
+              <td>{p.promo || '—'}</td>
+              <td><a href={`/go/p-${p.rank}`} rel="nofollow sponsored noopener noreferrer" target="_blank">去官网 →</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {['sec-9','sec-10','sec-11','sec-12','sec-13','sec-14','sec-15','sec-16','sec-17','sec-18','sec-19','sec-20'].map((id) => {
+    const s = renderSec(id);
+    return (
+      <section id={s.id} style="margin:2.25rem 0;">
+        <h2>{s.title}</h2>
+        {s.paragraphs.map((p) => <p>{p}</p>)}
+        {s.link && <p style="margin-bottom:0;"><a href={s.link.href}>{s.link.label}</a></p>}
+      </section>
+    );
+  })}
+</BaseLayout>

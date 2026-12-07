@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../site.config';
+
+const tutorials = (await getCollection('posts')).filter((p) => p.data.category === 'jiaocheng');
+---
+
+<BaseLayout
+  title={`实用工具与官方客户端索引 - ${SITE_CONFIG.name}`}
+  description="聚合经核验的开源代理内核发布页、DNS 诊断工具与站内配置文档。"
+>
+  <section class="card">
+    <h1>实用工具与官方客户端索引</h1>
+    <p>本页仅提供经核验的官方开源仓库链接与站内技术文档入口。</p>
+
+    <h2>官方开源代理内核与客户端</h2>
+    <ul>
+      <li>
+        <a href="https://github.com/clash-verge-rev/clash-verge-rev/releases" rel="noopener noreferrer" target="_blank">
+          Clash Verge Rev 官方发布页
+        </a>（基于 Mihomo 内核的桌面端代理工具）
+      </li>
+      <li>
+        <a href="https://github.com/SagerNet/sing-box/releases" rel="noopener noreferrer" target="_blank">
+          sing-box 官方发布页
+        </a>（支持 Reality、Hysteria2 等协议的通用代理平台）
+      </li>
+    </ul>
+
+    <h2>网络与 DNS 诊断平台</h2>
+    <ul>
+      <li>
+        <a href="https://www.speedtest.net/" rel="noopener noreferrer" target="_blank">Speedtest 测速平台</a>（验证吞吐量与丢包情况）
+      </li>
+    </ul>
+
+    <h2>站内配置文档</h2>
+    <ul>
+      {tutorials.map((post) => (
+        <li>
+          <a href={`/articles/${post.id}/`}>{post.data.title}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
